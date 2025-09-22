@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我会平均分 - 除法游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Marker Felt', 'Arial Rounded MT Bold', sans-serif;
+        }
+        
+        body {
+            background-color: #FFF8F0; /* 奶白色背景 */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            color: #FF6B6B;
+            text-shadow: 3px 3px 0 #FFD166;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        .selection-area {
+            background: #FFD166;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 100%;
+        }
+        
+        .selection-title {
+            font-size: 1.8rem;
+            color: #06D6A0;
+            margin-bottom: 15px;
+        }
+        
+        .fruit-options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .fruit-option {
+            background: #06D6A0;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .fruit-option:hover {
+            transform: scale(1.1);
+            background: #05B48C;
+        }
+        
+        .fruit-option.selected {
+            background: #EF476F;
+            transform: scale(1.15);
+            box-shadow: 0 0 15px #EF476F;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            background: #FFD166;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            min-height: 500px;
+        }
+        
+        .fruits-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            min-height: 120px;
+        }
+        
+        .fruit {
+            width: 70px;
+            height: 70px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            cursor: grab;
+            transition: transform 0.2s;
+            user-select: none;
+        }
+        
+        .fruit.dragging {
+            opacity: 0.7;
+            transform: scale(1.1);
+        }
+        
+        .plates-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            width: 100%;
+            min-height: 200px;
+        }
+        
+        .plate {
+            width: 150px;
+            height: 150px;
+            background: #118AB2;
+            border-radius: 50%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .plate::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 3px dashed rgba(255,255,255,0.5);
+            border-radius: 50%;
+        }
+        
+        .plate-label {
+            position: absolute;
+            bottom: -25px;
+            font-size: 1.2rem;
+            color: #073B4C;
+            font-weight: bold;
+        }
+        
+        .action-buttons {
+            margin-top: 30px;
+            display: flex;
+            gap: 20px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+            font-weight: bold;
+        }
+        
+        .check-btn {
+            background: #06D6A0;
+            color: white;
+        }
+        
+        .check-btn:hover {
+            background: #05B48C;
+            transform: translateY(-3px);
+        }
+        
+        .restart-btn {
+            background: #118AB2;
+            color: white;
+        }
+        
+        .restart-btn:hover {
+            background: #0E7490;
+            transform: translateY(-3px);
+        }
+        
+        .result-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 50px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 100;
+            display: none;
+        }
+        
+        .result-text {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: #073B4C;
+        }
+        
+        .success {
+            color: #06D6A0;
+        }
+        
+        .failure {
+            color: #EF476F;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            color: #073B4C;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .fruit {
+                width: 50px;
+                height: 50px;
+                font-size: 2rem;
+            }
+            
+            .plate {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .result-text {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>我会平均分</h1>
+    </header>
+    
+    <div class="game-container">
+        <div class="selection-area">
+            <h2 class="selection-title">选择水果数量</h2>
+            <div class="fruit-options">
+                <button class="fruit-option" data-count="4">4</button>
+                <button class="fruit-option" data-count="6">6</button>
+                <button class="fruit-option" data-count="8">8</button>
+                <button class="fruit-option" data-count="10">10</button>
+                <button class="fruit-option" data-count="12">12</button>
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <div class="fruits-container" id="fruitsContainer">
+                <!-- 水果将通过JS生成 -->
+            </div>
+            
+            <div class="plates-container" id="platesContainer">
+                <!-- 盘子将通过JS生成 -->
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn check-btn" id="checkBtn" disabled>检测结果</button>
+                <button class="btn restart-btn" id="restartBtn">再来一次</button>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <p>游戏说明：将水果平均分配到每个盘子里，然后点击"检测结果"按钮。</p>
+            <p>提示：每个盘子里的水果数量要相同哦！</p>
+        </div>
+    </div>
+    
+    <div class="result-message" id="resultMessage">
+        <div class="result-text" id="resultText"></div>
+        <button class="btn restart-btn" id="resultRestartBtn">再来一次</button>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const fruitOptions = document.querySelectorAll('.fruit-option');
+            const fruitsContainer = document.getElementById('fruitsContainer');
+            const platesContainer = document.getElementById('platesContainer');
+            const checkBtn = document.getElementById('checkBtn');
+            const restartBtn = document.getElementById('restartBtn');
+            const resultMessage = document.getElementById('resultMessage');
+            const resultText = document.getElementById('resultText');
+            const resultRestartBtn = document.getElementById('resultRestartBtn');
+            
+            // 游戏状态
+            let gameState = {
+                fruitCount: 0,
+                plateCount: 0,
+                fruitType: '',
+                fruits: [],
+                plates: []
+            };
+            
+            // 水果类型和对应的Emoji
+            const fruitTypes = ['🍎', '🍊', '🍑', '🍐', '🍌'];
+            
+            // 选择水果数量
+            fruitOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除之前的选择
+                    fruitOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // 设置当前选择
+                    this.classList.add('selected');
+                    
+                    // 开始游戏
+                    const count = parseInt(this.getAttribute('data-count'));
+                    startGame(count);
+                });
+            });
+            
+            // 开始游戏
+            function startGame(count) {
+                // 重置游戏区域
+                fruitsContainer.innerHTML = '';
+                platesContainer.innerHTML = '';
+                checkBtn.disabled = true;
+                resultMessage.style.display = 'none';
+                
+                // 设置游戏状态
+                gameState.fruitCount = count;
+                
+                // 随机选择水果类型
+                gameState.fruitType = fruitTypes[Math.floor(Math.random() * fruitTypes.length)];
+                
+                // 根据水果数量确定盘子数量
+                let possiblePlates = [];
+                
+                switch(count) {
+                    case 4:
+                        possiblePlates = [2, 4];
+                        break;
+                    case 6:
+                        possiblePlates = [2, 6];
+                        break;
+                    case 8:
+                        possiblePlates = [2, 4];
+                        break;
+                    case 10:
+                        possiblePlates = [2];
+                        break;
+                    case 12:
+                        possiblePlates = [2, 4, 6];
+                        break;
+                }
+                
+                gameState.plateCount = possiblePlates[Math.floor(Math.random() * possiblePlates.length)];
+                
+                // 生成水果
+                for (let i = 0; i < gameState.fruitCount; i++) {
+                    const fruit = document.createElement('div');
+                    fruit.className = 'fruit';
+                    fruit.textContent = gameState.fruitType;
+                    fruit.draggable = true;
+                    fruit.dataset.index = i;
+                    
+                    // 添加拖拽事件
+                    fruit.addEventListener('dragstart', handleDragStart);
+                    fruit.addEventListener('dragend', handleDragEnd);
+                    
+                    fruitsContainer.appendChild(fruit);
+                    gameState.fruits.push(fruit);
+                }
+                
+                // 生成盘子
+                for (let i = 0; i < gameState.plateCount; i++) {
+                    const plate = document.createElement('div');
+                    plate.className = 'plate';
+                    plate.dataset.index = i;
+                    
+                    const label = document.createElement('div');
+                    label.className = 'plate-label';
+                    label.textContent = `盘子 ${i+1}`;
+                    
+                    plate.appendChild(label);
+                    
+                    // 添加放置事件
+                    plate.addEventListener('dragover', handleDragOver);
+                    plate.addEventListener('dragenter', handleDragEnter);
+                    plate.addEventListener('dragleave', handleDragLeave);
+                    plate.addEventListener('drop', handleDrop);
+                    
+                    platesContainer.appendChild(plate);
+                    gameState.plates.push({
+                        element: plate,
+                        fruits: []
+                    });
+                }
+                
+                // 显示盘子数量提示
+                const instruction = document.querySelector('.instructions p');
+                instruction.textContent = `请将${gameState.fruitCount}个${gameState.fruitType}平均分配到${gameState.plateCount}个盘子中`;
+            }
+            
+            // 拖拽处理函数
+            let draggedFruit = null;
+            
+            function handleDragStart(e) {
+                draggedFruit = this;
+                this.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+            }
+            
+            function handleDragEnd() {
+                this.classList.remove('dragging');
+                draggedFruit = null;
+                
+                // 检查是否所有水果都已分配
+                checkAllFruitsPlaced();
+            }
+            
+            function handleDragOver(e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+            }
+            
+            function handleDragEnter(e) {
+                e.preventDefault();
+                this.style.transform = 'scale(1.05)';
+                this.style.backgroundColor = '#0E7490';
+            }
+            
+            function handleDragLeave() {
+                this.style.transform = 'scale(1)';
+                this.style.backgroundColor = '#118AB2';
+            }
+            
+            function handleDrop(e) {
+                e.preventDefault();
+                this.style.transform = 'scale(1)';
+                this.style.backgroundColor = '#118AB2';
+                
+                if (draggedFruit) {
+                    // 从原位置移除水果
+                    if (draggedFruit.parentNode === fruitsContainer) {
+                        fruitsContainer.removeChild(draggedFruit);
+                    } else {
+                        // 从原来的盘子中移除
+                        const prevPlateIndex = draggedFruit.parentNode.dataset.index;
+                        const prevPlate = gameState.plates[prevPlateIndex];
+                        const fruitIndex = prevPlate.fruits.indexOf(draggedFruit);
+                        if (fruitIndex > -1) {
+                            prevPlate.fruits.splice(fruitIndex, 1);
+                        }
+                    }
+                    
+                    // 添加到当前盘子
+                    this.appendChild(draggedFruit);
+                    
+                    // 记录水果位置
+                    const plateIndex = this.dataset.index;
+                    gameState.plates[plateIndex].fruits.push(draggedFruit);
+                }
+                
+                // 检查是否所有水果都已分配
+                checkAllFruitsPlaced();
+            }
+            
+            // 检查所有水果是否已放置
+            function checkAllFruitsPlaced() {
+                const allPlaced = gameState.fruits.every(fruit => 
+                    fruit.parentNode !== fruitsContainer
+                );
+                
+                checkBtn.disabled = !allPlaced;
+            }
+            
+            // 检测结果
+            checkBtn.addEventListener('click', function() {
+                // 计算每个盘子的水果数量
+                const fruitsPerPlate = gameState.fruitCount / gameState.plateCount;
+                let isSuccess = true;
+                
+                // 检查每个盘子的水果数量
+                for (let plate of gameState.plates) {
+                    if (plate.fruits.length !== fruitsPerPlate) {
+                        isSuccess = false;
+                        break;
+                    }
+                }
+                
+                // 显示结果
+                resultMessage.style.display = 'block';
+                
+                if (isSuccess) {
+                    resultText.textContent = '恭喜你，成功平均分了所有水果！';
+                    resultText.className = 'result-text success';
+                } else {
+                    resultText.textContent = '很可惜，请你再想一想';
+                    resultText.className = 'result-text failure';
+                }
+            });
+            
+            // 再来一次按钮
+            restartBtn.addEventListener('click', function() {
+                if (gameState.fruitCount > 0) {
+                    startGame(gameState.fruitCount);
+                }
+            });
+            
+            resultRestartBtn.addEventListener('click', function() {
+                resultMessage.style.display = 'none';
+                if (gameState.fruitCount > 0) {
+                    startGame(gameState.fruitCount);
+                }
+            });
+            
+            // 初始化：默认选择4个水果
+            fruitOptions[0].click();
+        });
+    </script>
+</body>
+</html>
